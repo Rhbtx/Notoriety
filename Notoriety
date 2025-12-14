@@ -1,0 +1,143 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({
+   Name = "Notoriety Script",
+   LoadingTitle = "Script by RHBTX",
+   LoadingSubtitle = "by RHBTX",
+   ConfigurationSaving = {
+       Enabled = true,
+       FolderName = "RHBTXConfig",
+       FileName = "Settings"
+   },
+   Discord = { Enabled = false },
+   KeySystem = false,
+})
+local MainTab = Window:CreateTab("Main", 4483362458)
+local policeToggle = false
+local policeLoop
+local citizenToggle = false
+local citizenLoop
+MainTab:CreateToggle({
+   Name = "Kill All Police",
+   CurrentValue = false,
+   Flag = "TogglePolice",
+   Callback = function(Value)
+       policeToggle = Value
+       if Value then
+           policeLoop = task.spawn(function()
+               while policeToggle and task.wait() do
+                   local tool = game.Players.LocalPlayer.Character:FindFirstChildWhichIsA("Tool")
+                   local policeFolder = workspace:FindFirstChild("Police")
+                   if tool and policeFolder then
+                       for _, guard in ipairs(policeFolder:GetChildren()) do
+                           local humanoid = guard:FindFirstChildWhichIsA("Humanoid")
+                           local head = guard:FindFirstChild("Head")
+                           if humanoid and head and humanoid.Health > 0 then
+                               game:GetService("ReplicatedStorage").RS_Package.Assets.Remotes.Damage:FireServer(
+                                   "Damage", tool, humanoid, humanoid.Health, head, tool.Name, head.Position, {}
+                               )
+                           end
+                       end
+                   end
+               end
+           end)
+           Rayfield:Notify({
+               Title = "Police Kill",
+               Content = "Fitur Kill All Police Diaktifkan.",
+               Duration = 3,
+               Image = 4483362458,
+           })
+       else
+           if policeLoop then
+               task.cancel(policeLoop)
+               policeLoop = nil
+           end
+           Rayfield:Notify({
+               Title = "Police Kill",
+               Content = "Fitur Kill All Police Dimatikan.",
+               Duration = 3,
+               Image = 4483362458,
+           })
+       end
+   end,
+})
+MainTab:CreateToggle({
+   Name = "Kill All Citizens",
+   CurrentValue = false,
+   Flag = "ToggleCitizens",
+   Callback = function(Value)
+       citizenToggle = Value
+       if Value then
+           citizenLoop = task.spawn(function()
+               while citizenToggle and task.wait() do
+                   local tool = game.Players.LocalPlayer.Character:FindFirstChildWhichIsA("Tool")
+                   local citizenFolder = workspace:FindFirstChild("Citizens")
+                   if tool and citizenFolder then
+                       for _, npc in ipairs(citizenFolder:GetChildren()) do
+                           local humanoid = npc:FindFirstChildWhichIsA("Humanoid")
+                           local head = npc:FindFirstChild("Head")
+                           if humanoid and head and humanoid.Health > 0 then
+                               game:GetService("ReplicatedStorage").RS_Package.Assets.Remotes.Damage:FireServer(
+                                   "Damage", tool, humanoid, humanoid.Health, head, tool.Name, head.Position, {}
+                               )
+                           end
+                       end
+                   end
+               end
+           end)
+           Rayfield:Notify({
+               Title = "Citizen Kill",
+               Content = "Fitur Kill All Citizens Diaktifkan.",
+               Duration = 3,
+               Image = 4483362458,
+           })
+       else
+           if citizenLoop then
+               task.cancel(citizenLoop)
+               citizenLoop = nil
+           end
+           Rayfield:Notify({
+               Title = "Citizen Kill",
+               Content = "Fitur Kill All Citizens Dimatikan.",
+               Duration = 3,
+               Image = 4483362458,
+           })
+       end
+   end,
+})
+local SettingsTab = Window:CreateTab("Settings", 4483345998)
+SettingsTab:CreateKeybind({
+   Name = "Toggle GUI Keybind",
+   CurrentKeybind = "RightControl",
+   HoldToInteract = false,
+   Flag = "UIToggleKeybind",
+   Callback = function(Key)
+       Rayfield:Toggle()
+   end,
+})
+SettingsTab:CreateButton({
+   Name = "Stop All Functions",
+   Callback = function()
+       policeToggle = false
+       if policeLoop then
+           task.cancel(policeLoop)
+           policeLoop = nil
+       end
+       citizenToggle = false
+       if citizenLoop then
+           task.cancel(citizenLoop)
+           citizenLoop = nil
+       end
+       Rayfield:Notify({
+           Title = "Dihentikan Paksa",
+           Content = "Semua fungsi kill telah dihentikan.",
+           Duration = 5,
+           Image = 4483345998,
+       })
+   end,
+})
+Rayfield:Notify({
+   Title = "RHBTX GUI Siap",
+   Content = "Gunakan Toggle di tab 'Main'.\nTekan 'RightControl' untuk menyembunyikan GUI.",
+   Duration = 6.5,
+})
+Rayfield:LoadConfiguration()
